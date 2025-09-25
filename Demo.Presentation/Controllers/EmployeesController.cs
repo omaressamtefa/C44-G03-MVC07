@@ -2,6 +2,7 @@
 using Demo.BusinessLogic.Services.Classes;
 using Demo.BusinessLogic.Services.Interfaces;
 using Demo.DataAccess.Models.Employees;
+using Demo.Presentation.ViewModels.Employees;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Demo.Presentation.Controllers
@@ -9,31 +10,56 @@ namespace Demo.Presentation.Controllers
     public class EmployeesController : Controller
     {
         private readonly IEmployeeService _employeeService;
+        private readonly IDepartmentServices _departmentService;
         private readonly ILogger<EmployeesController> _logger;
         private readonly IWebHostEnvironment _env;
 
-        public EmployeesController(IEmployeeService employeeService,ILogger<EmployeesController>logger,IWebHostEnvironment env )
+        public EmployeesController(
+            IEmployeeService employeeService,
+            IDepartmentServices departmentService,
+            ILogger<EmployeesController> logger,
+            IWebHostEnvironment env)
         {
             _employeeService = employeeService;
+            _departmentService = departmentService;
             _logger = logger;
             _env = env;
         }
-        public IActionResult Index()
+
+        public IActionResult Index(string? EmployeeSearchName)
         {
-            var employees = _employeeService.GetAllEmployees();
+            var employees = _employeeService.GetAllEmployees(EmployeeSearchName);
             return View(employees);
         }
+
         public IActionResult Create()
         {
             return View();
         }
+
         [HttpPost]
-        public ActionResult Create(CreatedEmployeeDto employeeDto)
+        public IActionResult Create(EmployeeViewModel employeeVM)
         {
             if (ModelState.IsValid)
             {
                 try
                 {
+                   
+
+                    var employeeDto = new CreatedEmployeeDto
+                    {
+                        Name = employeeVM.Name,
+                        Address = employeeVM.Address,
+                        Age = employeeVM.Age,
+                        Email = employeeVM.Email,
+                        PhoneNumber = employeeVM.PhoneNumber,
+                        Salary = employeeVM.Salary,
+                        IsActive = employeeVM.IsActive,
+                        HiringDate = employeeVM.HiringDate,
+                        Gender = employeeVM.Gender,
+                        DepartmentId = employeeVM.DepartmentId
+                    };
+
                     var result = _employeeService.CreateEmployee(employeeDto);
                     if (result > 0)
                     {
@@ -41,7 +67,7 @@ namespace Demo.Presentation.Controllers
                     }
                     else
                     {
-                        ModelState.AddModelError(string.Empty, "Can't Create Employee Right Now");
+                        ModelState.AddModelError(string.Empty, "Can't create employee right now.");
                     }
                 }
                 catch (Exception ex)
@@ -57,33 +83,35 @@ namespace Demo.Presentation.Controllers
                     }
                 }
             }
-            
-            return View(employeeDto);
+            return View(employeeVM);
         }
+
         public IActionResult Details(int? id)
         {
             if (id is null || id <= 0)
             {
-                return BadRequest();//400
+                return BadRequest();
             }
             var employee = _employeeService.GetEmployeeById(id.Value);
             if (employee is null)
             {
-                return NotFound();//404
+                return NotFound();
             }
             return View(employee);
-
         }
+
         [HttpGet]
         public IActionResult Edit(int? id)
         {
-            if (id is null) return BadRequest(); // 400
+            if (id is null) return BadRequest();
             var employee = _employeeService.GetEmployeeById(id.Value);
             if (employee is null) return NotFound();
 
-            return View(new UpdatedEmployeeDto
+            _logger.LogInformation("Loading departments for Edit: {@Departments}", _departmentService.GetAllDepartments());
+
+            return View(new EmployeeViewModel
             {
-                Id = id.Value,
+                Id = employee.Id,
                 Name = employee.Name,
                 Address = employee.Address,
                 Age = employee.Age,
@@ -93,32 +121,53 @@ namespace Demo.Presentation.Controllers
                 IsActive = employee.IsActive,
                 HiringDate = DateTime.SpecifyKind(employee.HiringDate.ToDateTime(TimeOnly.MinValue), DateTimeKind.Unspecified),
                 Gender = Enum.Parse<Gender>(employee.Gender),
-                EmployeeType = Enum.Parse<EmployeeType>(employee.EmployeeType)
+                EmployeeType = Enum.Parse<EmployeeType>(employee.EmployeeType),
+                DepartmentId = employee.DepartmentId
             });
         }
-      
-        [HttpPost]  
-        public IActionResult Edit([FromRoute] int? id, UpdatedEmployeeDto employeeDto)
+
+        [HttpPost]
+        public IActionResult Edit([FromRoute] int? id, EmployeeViewModel employeeVM)
         {
-            if (id is null || id != employeeDto.Id)
-            {
-                _logger.LogWarning("Invalid ID or mismatch: Route ID={Id}, DTO ID={EmployeeDtoId}", id, employeeDto.Id);
-                return BadRequest();
-            }
+            if (id is null) return BadRequest();
+
+            _logger.LogInformation("Edit attempt for ID {Id}, Model: {@EmployeeVM}", id, employeeVM);
+
             if (ModelState.IsValid)
             {
                 try
                 {
+                   
+
+                    var employeeDto = new UpdatedEmployeeDto
+                    {
+                        Id = id.Value,
+                        Name = employeeVM.Name,
+                        Address = employeeVM.Address,
+                        Age = employeeVM.Age,
+                        Email = employeeVM.Email,
+                        PhoneNumber = employeeVM.PhoneNumber,
+                        Salary = employeeVM.Salary,
+                        IsActive = employeeVM.IsActive,
+                        HiringDate = employeeVM.HiringDate,
+                        Gender = employeeVM.Gender,
+                        EmployeeType = employeeVM.EmployeeType,
+                        DepartmentId = employeeVM.DepartmentId
+                    };
+
+                    _logger.LogInformation("Sending to UpdateEmployee: {@EmployeeDto}", employeeDto);
+
                     var result = _employeeService.UpdateEmployee(employeeDto);
                     _logger.LogInformation("Update result for ID {Id}: {Result}", id, result);
+
                     if (result > 0)
                     {
                         return RedirectToAction(nameof(Index));
                     }
                     else
                     {
-                        ModelState.AddModelError(string.Empty, "Employee is not Updated");
-                        _logger.LogWarning("Update failed for ID {Id}", id);
+                        ModelState.AddModelError(string.Empty, "Employee is not updated. Please check if the Department ID is valid or contact support.");
+                        _logger.LogWarning("Update failed for ID {Id}. Result: {Result}", id, result);
                     }
                 }
                 catch (Exception ex)
@@ -130,20 +179,18 @@ namespace Demo.Presentation.Controllers
                     }
                     else
                     {
-                        ModelState.AddModelError(string.Empty, "An error occurred.");
+                        ModelState.AddModelError(string.Empty, "An error occurred while updating the employee.");
                     }
+                    _logger.LogInformation("EmployeeDto at failure: {@EmployeeDto}", employeeVM);
                 }
             }
             else
             {
-                _logger.LogWarning("Model state invalid for ID {Id}", id);
-                foreach (var error in ModelState.Values.SelectMany(v => v.Errors))
-                {
-                    _logger.LogWarning("Validation error: {Error}", error.ErrorMessage);
-                }
+                _logger.LogWarning("Model state invalid for ID {Id}, Errors: {@Errors}", id, ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage));
             }
-            return View(employeeDto);
+            return View(employeeVM);
         }
+
         [HttpPost]
         public IActionResult Delete([FromRoute] int? id)
         {
@@ -155,7 +202,7 @@ namespace Demo.Presentation.Controllers
                 if (result)
                     return RedirectToAction(nameof(Index));
                 else
-                    _logger.LogError("Employee Can't be deleted");
+                    _logger.LogError("Employee can't be deleted");
             }
             catch (Exception ex)
             {

@@ -9,5 +9,8 @@ namespace Demo.BusinessLogic.Services.Interfaces
         IEnumerable<DepartmentDto> GetAllDepartments();
         DepartmentDetailsDto? GetDepartmentById(int id);
         int UpdateDepartment(UpdateDepartmentDto departmentDto);
+       
+      
+
     }
 }

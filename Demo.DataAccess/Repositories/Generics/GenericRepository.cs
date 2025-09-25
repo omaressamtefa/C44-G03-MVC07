@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Linq.Expressions;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -30,6 +31,10 @@ namespace Demo.DataAccess.Repositories.Generics
             {
                 return _dbContext.Set<TEntity>().Where(T => T.IsDeleted != true).AsNoTracking().ToList();
             }
+        }
+        public IEnumerable<TEntity> GetAll(Expression<Func<TEntity, bool>> predicate)
+        {
+            return _dbContext.Set<TEntity>().Where(predicate).ToList();
         }
 
         //public IEnumerable<TEntity> GetEnumerable()
@@ -78,6 +83,7 @@ namespace Demo.DataAccess.Repositories.Generics
         }
 
       
+
 
 
         #endregion

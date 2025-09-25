@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Demo.DataAccess.Models.Departments;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -18,6 +19,8 @@ namespace Demo.DataAccess.Models.Employees
         public decimal Salary { get; set; }
         public string Email { get; set; } = null!;
         public bool IsActive { get; set; }
+        public int? DepartmentId { get; set; }
+        public virtual Department ?Department { get; set; }
 
     }
 }

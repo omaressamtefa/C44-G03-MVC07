@@ -26,7 +26,7 @@
                 <label class="col-form-label" asp-for="Email"></label>
                 <input asp-for="Email" class="form-control" readonly />
             </div>
-              <div class="form-group col-6">
+            <div class="form-group col-6">
                 <label class="col-form-label" asp-for="Address"></label>
                 <input asp-for="Address" class="form-control" readonly />
             </div>
@@ -34,7 +34,6 @@
                 <label class="col-form-label" asp-for="PhoneNumber"></label>
                 <input asp-for="PhoneNumber" class="form-control" readonly />
             </div>
-          
             <div class="form-group col-6">
                 <label class="col-form-label" asp-for="Age"></label>
                 <input asp-for="Age" class="form-control" readonly />
@@ -51,14 +50,18 @@
                 <label class="col-form-label" asp-for="Gender"></label>
                 <input asp-for="Gender" class="form-control" readonly />
             </div>
-             <div class="form-group col-6">
+            <div class="form-group col-6">
+                <label class="col-form-label" asp-for="DepartmentName"></label>
+                <input asp-for="DepartmentName" class="form-control" readonly />
+            </div>
+            <div class="form-group col-6">
                 <label class="col-form-label" asp-for="EmployeeType"></label>
                 <input asp-for="EmployeeType" class="form-control" readonly />
             </div>
-            <div class="form-group col-6">
-                <label class="col-form-label" asp-for="IsActive"></label>
-                <input asp-for="IsActive" class="form-control" readonly />
-            </div>
+                    <div class="form-group col-6">
+            <label class="col-form-label" asp-for="IsActive">Is Active</label>
+            <i class="fa @((bool)Model.IsActive ? "fa-check-circle text-success" : "fa-times-circle text-danger")" aria-hidden="true"></i>
+        </div>
         </div>
     </div>
 

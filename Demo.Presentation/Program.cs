@@ -21,6 +21,7 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
     //options.UseSqlServer(builder.Configuration["ConnetionStrings:DefaultConnection"]);
     //options.UseSqlServer(builder.Configuration.GetSection("ConnetionStrings")["DefaultConnection"]);
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
+    options.UseLazyLoadingProxies();
 
 
 });

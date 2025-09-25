@@ -21,6 +21,7 @@ namespace Demo.Presentation.Controllers
         [HttpGet]
         public IActionResult Index()
         {
+           
             var departments = _departmentServices.GetAllDepartments();
             return View(departments);
         }
@@ -32,26 +33,29 @@ namespace Demo.Presentation.Controllers
         return View();
         }
         [HttpPost]
-        public IActionResult Create(CreatedDepartmentDto departmentDto)
+        public IActionResult Create(DepartmentViewModel departmentVM)
         {
             if(!ModelState.IsValid)
             {
-           return View(departmentDto);
+           return View(departmentVM);
             }
             var message = string.Empty;
             try
             {
+                var departmentDto = new CreatedDepartmentDto()
+                {
+                    Code = departmentVM.Code,
+                    Name = departmentVM.Name,
+                    Description = departmentVM.Description,
+                    DateOfCreation = departmentVM.DateOfCreation
+                };
                 var result = _departmentServices.AddDepartment(departmentDto);
                 if (result > 0)
-                {
-                    return RedirectToAction(nameof(Index));
-                }
+                    message = "Department Created Successfully!";
                 else
-                {
-                 message = "Department Cannot be Created ";
-                    ModelState.AddModelError(string.Empty, message);
-                    return View(departmentDto);
-                }
+                    message = "Department Can't be Created now, try again later :(";
+                TempData["Message"] = message;
+                return RedirectToAction(nameof(Index));
             }
             catch(Exception ex)
             {
@@ -59,7 +63,7 @@ namespace Demo.Presentation.Controllers
                 if(_env.IsDevelopment())
                 {
                     message = ex.Message;
-                    return View(departmentDto);
+                    return View(departmentVM);
                 }
                 else
                 {
