@@ -4,7 +4,14 @@
 }
 
 <h1 class="my-5 w-75">Employee Details</h1>
-
+@if (Model.Image == null)
+{
+    <p>No Image Found</p>
+}
+else
+{
+    <img src="~/Files/Images/@Model.Image" alt="Image" class="img-fluid rounded-circle" />
+}
 <ul class="nav nav-tabs" id="employeeTabs" role="tablist">
     <li class="nav-item" role="presentation">
         <a class="nav-link active" id="general-tab" data-bs-toggle="tab" href="#general" role="tab" aria-controls="general" aria-selected="true">General</a>

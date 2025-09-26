@@ -1,5 +1,8 @@
 ﻿using Demo.DataAccess.Models.Departments;
 using Demo.DataAccess.Models.Employees;
+using Demo.DataAccess.Models.IdentityModels;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -10,14 +13,15 @@ using System.Threading.Tasks;
 
 namespace Demo.DataAccess.Data.Context
 {
-    public class ApplicationDbContext: DbContext
+    public class ApplicationDbContext: IdentityDbContext<ApplicationUser>
     {
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
         : base(options)
         {
         }
         public DbSet<Department> Departments { get; set; }
-        public DbSet<Employee> Employees { get; set; }
+        public DbSet<Employee> Employees { get; set; }        
+        
 
 
         //protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
@@ -27,7 +31,9 @@ namespace Demo.DataAccess.Data.Context
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            base.OnModelCreating(modelBuilder);
            modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
+            
         }
 
     }

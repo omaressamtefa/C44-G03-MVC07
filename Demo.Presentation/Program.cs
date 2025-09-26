@@ -4,6 +4,7 @@ using Demo.BusinessLogic.Services.Interfaces;
 using Demo.DataAccess.Data.Context;
 using Demo.DataAccess.Repositories.Departments;
 using Demo.DataAccess.Repositories.Employees;
+using Demo.DataAccess.Repositories.UoW;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore; // Add this using directive
 
@@ -30,6 +31,8 @@ builder.Services.AddScoped<IDepartmentServices, DepartmentServices>();
 builder.Services.AddScoped<IEmpolyeeRepository, EmpolyeeRepository>();
 builder.Services.AddAutoMapper(M=>M.AddProfile(new MappingProfiles()));
 builder.Services.AddScoped<IEmployeeService, EmployeeService>();
+builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+builder.Services.AddScoped<IAttachmentService, AttachmentService>();
 #endregion
 var app = builder.Build();
 

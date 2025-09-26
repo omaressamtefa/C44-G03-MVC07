@@ -3,6 +3,7 @@ using Demo.BusinessLogic.Factories;
 using Demo.BusinessLogic.Services.Interfaces;
 using Demo.DataAccess.Models;
 using Demo.DataAccess.Repositories.Departments;
+using Demo.DataAccess.Repositories.UoW;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,23 +14,23 @@ namespace Demo.BusinessLogic.Services.Classes
 {
     public class DepartmentServices : IDepartmentServices
     {
-        private readonly IDepartmentRepository _departmentRepository;
+        private readonly IUnitOfWork _unitOfWork;
 
-        public DepartmentServices(IDepartmentRepository departmentRepository)
+        public DepartmentServices(IUnitOfWork unitOfWork)
         {
-            _departmentRepository = departmentRepository;
+            _unitOfWork = unitOfWork;
         }
 
         public IEnumerable<DepartmentDto> GetAllDepartments()
         {
-            var departments = _departmentRepository.GetAll();
+            var departments = _unitOfWork.DepartmentRepository.GetAll();
             var departmentsToReturn = departments.Select(d => d.ToDepartmentDto());
 
             return departmentsToReturn;
         }
         public DepartmentDetailsDto? GetDepartmentById(int id)
         {
-            var department = _departmentRepository.GetById(id);
+            var department = _unitOfWork.DepartmentRepository.GetById(id);
 
             
             return department is null ? null : department.ToDepartmentDetailsDto();
@@ -38,24 +39,26 @@ namespace Demo.BusinessLogic.Services.Classes
 
         public int AddDepartment(CreatedDepartmentDto departmentDto)
         {
-
-            return _departmentRepository.Add(departmentDto.ToEntity());
+         _unitOfWork.DepartmentRepository.Add(departmentDto.ToEntity());
+            return _unitOfWork.SaveChanges();
         }
         public int UpdateDepartment(UpdateDepartmentDto departmentDto)
         {
 
-            return _departmentRepository.Update(departmentDto.ToEntity());
+           _unitOfWork.DepartmentRepository.Update(departmentDto.ToEntity());
+            return _unitOfWork.SaveChanges();
         }
         public bool DeleteDepartment(int id)
         {
-            var department = _departmentRepository.GetById(id);
+            var department = _unitOfWork.DepartmentRepository.GetById(id);
             if (department is null)
             {
                 return false;
             }
             else
             {
-                var result = _departmentRepository.Remove(department);
+                _unitOfWork.DepartmentRepository.Remove(department);
+                var result = _unitOfWork.SaveChanges();
                 return result > 0 ? true : false;
             }
 

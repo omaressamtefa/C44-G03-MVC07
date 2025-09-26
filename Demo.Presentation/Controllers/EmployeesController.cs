@@ -57,7 +57,8 @@ namespace Demo.Presentation.Controllers
                         IsActive = employeeVM.IsActive,
                         HiringDate = employeeVM.HiringDate,
                         Gender = employeeVM.Gender,
-                        DepartmentId = employeeVM.DepartmentId
+                        DepartmentId = employeeVM.DepartmentId,
+                        Image = employeeVM.Image,
                     };
 
                     var result = _employeeService.CreateEmployee(employeeDto);

@@ -60,26 +60,24 @@ namespace Demo.DataAccess.Repositories.Generics
         #endregion
 
         #region Insert
-        public int Add(TEntity entity)
+        public void Add(TEntity entity)
         {
             _dbContext.Add(entity);
-            return _dbContext.SaveChanges();
+           
         }
         #endregion
 
         #region Update        
-        public int Update(TEntity entity)
+        public void Update(TEntity entity)
         {
             _dbContext.Update(entity);
-            return _dbContext.SaveChanges();
         }
         #endregion
 
         #region remove
-        public int Remove(TEntity entity)
+        public void Remove(TEntity entity)
         {
             _dbContext.Remove(entity);
-            return _dbContext.SaveChanges();
         }
 
       
